@@ -1,0 +1,32 @@
+name: Run Cloud CPB Simulation
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: 'Python simulation script to execute'
+        required: true
+        default: 'sim_dct.py'
+      artifact_name:
+        description: 'Output artifact name'
+        required: true
+        default: 'out_dct'
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install scientific stack
+        run: pip install --quiet numpy scipy matplotlib
+      - name: Run cloud simulation
+        env:
+          SIM_OUT_DIR: ${{ inputs.artifact_name }}
+        run: python -u ${{ inputs.script }}
+      - name: Upload simulation artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: ${{ inputs.artifact_name }}/
